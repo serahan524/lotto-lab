@@ -1,0 +1,24 @@
+[
+    {
+        "id": "W649-001",
+        "game": "Western 649",
+        "field": "draw_date",
+        "original_value": "2015-12-31",
+        "proposed_value": "2014-12-31",
+        "reason": "Suspected incorrect year",
+        "source": "WCLC PDF",
+        "evidence": "Inconsistent chronological order and draw schedule",
+        "status": "suspected"
+    },
+    {
+        "id": "W649-002",
+        "game": "Western 649",
+        "field": "draw_date",
+        "original_value": "2022-12-30",
+        "proposed_value": "2022-12-03",
+        "reason": "Suspected transposed day digits",
+        "source": "WCLC PDF",
+        "evidence": "Inconsistent chronological order and draw schedule",
+        "status": "suspected"
+    }
+]
