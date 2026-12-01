@@ -5,6 +5,10 @@ from datetime import datetime
 import sqlite3
 
 from lotto_lab.storage.sqlite_storage import insert_draw
+from lotto_lab.corrections import (
+    load_corrections,
+    apply_corrections,
+)
 
 
 def extract_pdf_text(pdf_path):
@@ -152,3 +156,46 @@ def reconcile_draws(pdf_draws, db_draws):
             })
 
     return mismatches
+
+
+def prepare_pdf_draws(pdf_path, corrections_path):
+    text = extract_pdf_text(pdf_path)
+
+    parsed_result = parse_pdf_text(text)
+
+    corrections = load_corrections(corrections_path)
+
+    correction_result = apply_corrections(
+        parsed_result["valid_draws"],
+        corrections,
+    )
+
+    return {
+        "valid_draws": correction_result["corrected_draws"],
+        "errors": parsed_result["errors"],
+        "applied_corrections": correction_result["applied_corrections"],
+        "unmatched_corrections": correction_result["unmatched_corrections"],
+        "audit_trail": correction_result["audit_trail"],
+    }
+
+
+def import_pdf_draws(pdf_path, corrections_path, db_path):
+    prepared_result = prepare_pdf_draws(
+        pdf_path,
+        corrections_path,
+    )
+
+    save_result = save_pdf_draws(
+        db_path,
+        prepared_result["valid_draws"],
+    )
+
+    return {
+        "valid_count": len(prepared_result["valid_draws"]),
+        "error_count": len(prepared_result["errors"]),
+        "errors": prepared_result["errors"],
+        "applied_corrections": prepared_result["applied_corrections"],
+        "unmatched_corrections": prepared_result["unmatched_corrections"],
+        "audit_trail": prepared_result["audit_trail"],
+        "storage_result": save_result,
+    }
