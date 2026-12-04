@@ -27,9 +27,9 @@ Build a reproducible Western 649 lottery data application that collects, validat
 - [x] Verify duplicate dates in historical data
 - [x] Calculate validation pass rate
 - [x] Add initial data quality unit test
-- [ ] Test empty datasets and edge cases
-- [ ] Implement reusable duplicate-date detection
-- [ ] Check missing draws against expected draw schedules
+- [x] Test empty datasets and edge cases
+- [x] Implement reusable duplicate-date detection
+- [x] Check missing draws against expected draw schedules
 - [ ] Generate a consolidated Data Quality Report
 
 **Completion criteria:** Data quality issues can be identified and reported automatically.
@@ -44,6 +44,20 @@ Build a reproducible Western 649 lottery data application that collects, validat
 - [ ] Add automated pipeline tests
 
 **Completion criteria:** The pipeline runs reliably with minimal manual intervention.
+
+### WCLC Data Source Migration
+
+The WCLC website has been redesigned, introducing
+a calendar-based historical results interface.
+
+- [ ] Investigate the new website architecture
+- [ ] Inspect network requests and data endpoints
+- [ ] Evaluate available data extraction methods
+- [ ] Refactor fetcher and parser modules
+- [ ] Update historical data collection
+- [ ] Preserve the existing standardized data schema
+- [ ] Add regression and integration tests
+- [ ] Validate results against historical PDF data
 
 ### Phase 4 — Statistical Analysis
 **Status: Planned**

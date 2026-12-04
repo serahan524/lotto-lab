@@ -66,3 +66,128 @@ def compare_draw_dates(draws, expected_dates):
         "missing_dates": sorted(missing_dates),
         "unexpected_dates": sorted(unexpected_dates),
     }
+
+
+def summarize_duplicates(draws):
+    duplicate_dates = find_duplicate_dates(draws)
+
+    return {
+        "duplicate_count": len(duplicate_dates),
+        "duplicate_dates": duplicate_dates,
+    }
+
+
+def summarize_completeness(draws, expected_dates):
+    comparison = compare_draw_dates(
+        draws,
+        expected_dates,
+    )
+
+    expected_count = comparison["expected_count"]
+    matched_count = comparison["matched_count"]
+
+    if expected_count == 0:
+        completeness_rate = None
+    else:
+        completeness_rate = (
+            matched_count / expected_count * 100
+        )
+
+        completeness_rate = round(completeness_rate, 2)
+
+    return {
+        **comparison,
+        "missing_count": len(comparison["missing_dates"]),
+        "unexpected_count": len(comparison["unexpected_dates"]),
+        "completeness_rate": completeness_rate,
+    }
+
+
+def summarize_corrections(corrections, prepared_result):
+    status_counts = Counter(
+        correction["status"]
+        for correction in corrections
+    )
+
+    applied = prepared_result["applied_corrections"]
+    unmatched = prepared_result["unmatched_corrections"]
+
+    return {
+        "registered_count": len(corrections),
+        "status_counts": dict(status_counts),
+        "verified_count": status_counts["verified"],
+        "applied_count": len(applied),
+        "unmatched_count": len(unmatched),
+        "applied_corrections": applied,
+        "unmatched_corrections": unmatched,
+        "audit_trail": prepared_result["audit_trail"],
+    }
+
+
+def determine_quality_status(
+    parsing_quality,
+    duplicates,
+    completeness,
+    corrections,
+):
+    if parsing_quality["valid_count"] == 0:
+        return "FAIL"
+
+    status_counts = corrections["status_counts"]
+
+    has_issues = any([
+        parsing_quality["error_count"] > 0,
+        duplicates["duplicate_count"] > 0,
+        completeness["missing_count"] > 0,
+        completeness["unexpected_count"] > 0,
+        completeness["expected_count"] == 0,
+        corrections["unmatched_count"] > 0,
+        status_counts.get("detected", 0) > 0,
+        status_counts.get("suspected", 0) > 0,
+        status_counts.get("unresolved", 0) > 0,
+    ])
+
+    if has_issues:
+        return "NEEDS_REVIEW"
+
+    return "PASS"
+
+
+def generate_data_quality_report(
+    prepared_result,
+    corrections,
+    expected_dates,
+):
+    draws = prepared_result["valid_draws"]
+
+    parsing_quality = calculate_quality_metrics(
+        prepared_result
+    )
+
+    duplicates = summarize_duplicates(draws)
+
+    completeness = summarize_completeness(
+        draws,
+        expected_dates,
+    )
+
+    correction_summary = summarize_corrections(
+        corrections,
+        prepared_result,
+    )
+
+    overall_status = determine_quality_status(
+        parsing_quality,
+        duplicates,
+        completeness,
+        correction_summary,
+    )
+
+    return {
+        "overall_status": overall_status,
+        "parsing_quality": parsing_quality,
+        "duplicates": duplicates,
+        "completeness": completeness,
+        "corrections": correction_summary,
+        "errors": prepared_result["errors"],
+    }

@@ -58,6 +58,9 @@ cover/
 *.mo
 *.pot
 
+# generated quality reports 
+data/reports/
+
 # Raw lottery data
 data/raw/
 
